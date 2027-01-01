@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BrașovGo v1.3.0 — Offline-first Android Transit App for Brașov</title>
+  <meta name="description" content="Fast, offline-first Android public transit app for Brașov (RATBV). 89 routes, 847 stops, 1,235 offline POIs, direct &amp; 1-transfer trip planner, MapLibre vector maps, GPS On-Board tracking, Android 16/17 Now Bar Live Updates, walking navigation, and RO/EN/DE localization." />
+  <meta property="og:title" content="BrașovGo v1.3.0 — Offline-first Android Transit App for Brașov" />
+  <meta property="og:description" content="89 RATBV routes, 847 stops, 1,235 offline POIs, MapLibre vector maps, live GPS On-Board tracking, walking guidance, and Samsung Now Bar support — with zero ads or accounts." />
+  <meta property="og:image" content="https://caniculabv.github.io/brasovgo-app/screenshots/home-dark.png" />
+  <meta property="og:url" content="https://caniculabv.github.io/brasovgo-app/" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#07090D" />
+  <link rel="icon" type="image/png" href="screenshots/app-icon.png" />
+  <style>
+    :root {
+      --bg: #07090D;
+      --bg-elevated: #0D1117;
+      --surface: #11161F;
+      --surface-raised: #1A2230;
+      --line: rgba(148, 163, 184, 0.14);
+      --line-strong: rgba(148, 163, 184, 0.28);
+      --text: #F4F7FC;
+      --muted: #9BAAC0;
+      --accent: #36A4FF;
+      --accent-ink: #041A33;
+      --emerald: #10B981;
+      --amber: #F59E0B;
+      --crimson: #EF4444;
+      --contour: rgba(54, 164, 255, 0.18);
+      --bezel: #040507;
+      --bezel-rim: rgba(255, 255, 255, 0.12);
+      --shadow-phone: 0 32px 80px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.07);
+      --code-bg: #0A0D12;
+      --max: 1120px;
+    }
+
+    [data-theme="light"] {
+      --bg: #F4F7FC;
+      --bg-elevated: #EBF0F8;
+      --surface: #FFFFFF;
+      --surface-raised: #E5ECF6;
+      --line: rgba(15, 23, 42, 0.10);
+      --line-strong: rgba(15, 23, 42, 0.22);
+      --text: #0F172A;
+      --muted: #475569;
+      --accent: #1073DA;
+      --accent-ink: #FFFFFF;
+      --emerald: #047857;
+      --amber: #B45309;
+      --crimson: #DC2626;
+      --contour: rgba(16, 115, 218, 0.11);
+      --bezel: #111827;
+      --bezel-rim: rgba(15, 23, 42, 0.22);
+      --shadow-phone: 0 28px 64px rgba(15, 23, 42, 0.20), 0 2px 10px rgba(15, 23, 42, 0.07);
+      --code-bg: #0F172A;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      overflow-x: clip;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+      border-radius: 6px;
+    }
+
+    .wrap {
+      width: min(100% - 40px, var(--max));
+      margin-inline: auto;
+    }
+
+    /* Sticky navigation */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: color-mix(in srgb, var(--bg) 82%, transparent);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .topbar-inner {
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 15.5px;
+      letter-spacing: -0.015em;
+    }
+
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      flex-shrink: 0;
+      padding: 2px;
+    }
+
+    .brand-mark img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .nav-links a:hover {
+      color: var(--text);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--line-strong);
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 44px;
+      padding: 0 20px;
+      border-radius: 12px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-weight: 700;
+      font-size: 14.5px;
+      letter-spacing: -0.01em;
+      border: 1px solid transparent;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-primary.compact {
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 10px;
+      font-size: 13px;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.06);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 44px;
+      padding: 0 18px;
+      border-radius: 12px;
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 14.5px;
+      border: 1px solid var(--line-strong);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-raised);
+    }
+
+    /* Hero */
+    .hero {
+      padding: 56px 0 76px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-contours {
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 440px;
+      pointer-events: none;
+      opacity: 0.9;
+      -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.35) 55%, transparent 100%);
+      mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.35) 55%, transparent 100%);
+    }
+
+    .hero-contours svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .hero-grid {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(280px, 0.85fr);
+      gap: 56px;
+      align-items: center;
+    }
+
+    .status-line {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--muted);
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      margin-bottom: 22px;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--emerald);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--emerald) 22%, transparent);
+    }
+
+    h1 {
+      margin: 0 0 18px;
+      font-size: clamp(2.4rem, 5vw, 3.65rem);
+      line-height: 1.04;
+      letter-spacing: -0.035em;
+      font-weight: 800;
+    }
+
+    .hero-lead {
+      margin: 0 0 28px;
+      font-size: clamp(1.04rem, 1.45vw, 1.16rem);
+      line-height: 1.6;
+      color: var(--muted);
+      max-width: 53ch;
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 34px;
+    }
+
+    .spec-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      padding-top: 24px;
+      border-top: 1px solid var(--line);
+      max-width: 560px;
+    }
+
+    .spec-item strong {
+      display: block;
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+    }
+
+    .spec-item span {
+      display: block;
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Interactive hero device frame */
+    .device-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .phone-frame {
+      width: min(100%, 306px);
+      aspect-ratio: 1440 / 3120;
+      border-radius: 38px;
+      background: var(--bezel);
+      padding: 9px;
+      border: 1px solid var(--bezel-rim);
+      box-shadow: var(--shadow-phone);
+      position: relative;
+    }
+
+    .phone-screen {
+      width: 100%;
+      height: 100%;
+      border-radius: 30px;
+      overflow: hidden;
+      background: #000000;
+      cursor: zoom-in;
+    }
+
+    .phone-screen img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+      transition: opacity 0.2s ease;
+    }
+
+    .switcher {
+      display: inline-flex;
+      padding: 4px;
+      gap: 3px;
+      border-radius: 13px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+    }
+
+    .switcher button {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+      white-space: nowrap;
+      font-family: inherit;
+    }
+
+    .switcher button[aria-selected="true"] {
+      background: var(--surface-raised);
+      color: var(--text);
+      border-color: var(--line-strong);
+    }
+
+    .stage-caption {
+      font-size: 13px;
+      color: var(--muted);
+      text-align: center;
+      max-width: 35ch;
+      min-height: 2.6em;
+      margin: 0;
+    }
+
+    /* Sections */
+    section {
+      padding: 72px 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .section-head {
+      max-width: 62ch;
+      margin-bottom: 40px;
+    }
+
+    .section-head h2 {
+      margin: 0 0 10px;
+      font-size: clamp(1.7rem, 3vw, 2.25rem);
+      line-height: 1.12;
+      letter-spacing: -0.025em;
+      font-weight: 750;
+    }
+
+    .section-head p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 16px;
+    }
+
+    /* Gallery of real hardware screenshots */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 24px;
+      align-items: start;
+    }
+
+    .shot-card {
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .shot-frame {
+      border-radius: 26px;
+      background: var(--bezel);
+      padding: 6px;
+      border: 1px solid var(--bezel-rim);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+      overflow: hidden;
+      cursor: zoom-in;
+      display: block;
+      width: 100%;
+    }
+
+    .shot-frame img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 21px;
+    }
+
+    .shot-card figcaption strong {
+      display: block;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 3px;
+    }
+
+    .shot-card figcaption span {
+      display: block;
+      font-size: 13px;
+      line-height: 1.48;
+      color: var(--muted);
+    }
+
+    /* Open hairline feature ledger */
+    .ledger {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0 56px;
+    }
+
+    .ledger-group {
+      padding: 28px 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .ledger-group h3 {
+      margin: 0 0 14px;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .group-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .ledger-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 12px;
+    }
+
+    .ledger-list li {
+      font-size: 14.5px;
+      line-height: 1.55;
+      color: var(--muted);
+      padding-left: 14px;
+      position: relative;
+    }
+
+    .ledger-list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0.62em;
+      width: 5px;
+      height: 1.5px;
+      background: var(--line-strong);
+    }
+
+    .ledger-list strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.87em;
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: var(--surface-raised);
+      color: var(--text);
+    }
+
+    /* Release notes */
+    .release-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr);
+      gap: 48px;
+      align-items: start;
+    }
+
+    .release-lead {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 28px;
+      min-width: 0;
+    }
+
+    .release-lead-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .release-lead-top h3 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 750;
+      letter-spacing: -0.02em;
+    }
+
+    .release-meta {
+      font-size: 13px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .release-hash {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+      font-size: 12.5px;
+      color: var(--muted);
+      word-break: break-all;
+    }
+
+    .release-history {
+      display: grid;
+      gap: 18px;
+    }
+
+    .hist-item {
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .hist-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .hist-item strong {
+      display: block;
+      font-size: 14.5px;
+      margin-bottom: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hist-item p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    /* Setup & Build */
+    .setup-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 48px;
+      align-items: start;
+    }
+
+    .steps {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 18px;
+      counter-reset: step;
+    }
+
+    .steps li {
+      counter-increment: step;
+      display: grid;
+      grid-template-columns: 32px minmax(0, 1fr);
+      gap: 14px;
+      align-items: start;
+      font-size: 14.5px;
+      color: var(--muted);
+    }
+
+    .steps li::before {
+      content: counter(step);
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      display: grid;
+      place-items: center;
+      margin-top: 1px;
+    }
+
+    .steps strong {
+      color: var(--text);
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .code-stack {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .code-box {
+      background: var(--code-bg);
+      color: #E2E8F0;
+      border-radius: 16px;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      padding: 18px 20px;
+      overflow-x: auto;
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .code-box-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      color: #94A3B8;
+      margin-bottom: 12px;
+    }
+
+    .code-box pre {
+      margin: 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13.5px;
+      line-height: 1.65;
+    }
+
+    .copy-btn {
+      background: rgba(148, 163, 184, 0.14);
+      color: #E2E8F0;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 7px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .copy-btn:hover {
+      background: rgba(148, 163, 184, 0.24);
+    }
+
+    .setup-note {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+
+    .setup-note a {
+      color: var(--accent);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 32px 0 44px;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+
+    .footer-links a:hover {
+      color: var(--text);
+    }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(4, 6, 10, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      cursor: zoom-out;
+    }
+
+    .lightbox.open {
+      display: flex;
+    }
+
+    .lightbox img {
+      max-height: 90vh;
+      max-width: min(92vw, 480px);
+      border-radius: 28px;
+      box-shadow: 0 32px 90px rgba(0, 0, 0, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .lightbox-close {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      font-size: 20px;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    @media (max-width: 960px) {
+      .hero-grid,
+      .release-grid,
+      .setup-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 40px;
+      }
+
+      .gallery-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .ledger {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .nav-links {
+        display: none;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .wrap {
+        width: min(100% - 28px, var(--max));
+      }
+
+      .topbar-inner {
+        gap: 10px;
+      }
+
+      .nav-actions {
+        gap: 8px;
+      }
+
+      .icon-btn {
+        width: 34px;
+        height: 34px;
+      }
+
+      .btn-primary.compact {
+        height: 34px;
+        padding: 0 11px;
+        font-size: 12.5px;
+      }
+
+      .hero {
+        padding: 36px 0 56px;
+      }
+
+      .spec-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .gallery-grid {
+        gap: 14px;
+      }
+
+      .release-lead {
+        padding: 20px;
+      }
+
+      section {
+        padding: 52px 0;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+      body,
+      .phone-screen img {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a href="#top" class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <img src="screenshots/app-icon.png" alt="" />
+        </span>
+        <span>BrașovGo</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#screens">Screens</a>
+        <a href="#features">Features</a>
+        <a href="#whats-new">What's new</a>
+        <a href="#setup">Setup</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button id="themeToggle" class="icon-btn" type="button" aria-label="Switch to light theme" title="Toggle theme">
+          <svg id="themeIcon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+        </button>
+        <a class="btn-primary compact" href="https://github.com/caniculabv/brasovgo-app/releases/latest/download/brasovgo.apk">Download v1.3.0</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero" style="border-top:none;">
+      <div class="hero-contours" aria-hidden="true">
+        <svg viewBox="0 0 1440 440" preserveAspectRatio="xMidYMin slice" fill="none">
+          <path d="M-80 290C110 250 220 185 370 198C510 210 560 112 735 96C910 80 1005 170 1165 152C1285 138 1390 88 1520 64" stroke="var(--contour)" stroke-width="1.2"/>
+          <path d="M-60 328C135 288 245 215 390 228C525 240 595 144 765 128C935 112 1030 202 1190 182C1310 166 1410 120 1520 96" stroke="var(--contour)" stroke-width="1.2"/>
+          <path d="M-40 368C155 328 270 248 415 262C545 274 625 178 790 162C955 146 1055 232 1215 212C1335 196 1425 154 1520 132" stroke="var(--contour)" stroke-width="1.2"/>
+          <path d="M-20 406C180 366 295 286 440 296C565 306 655 216 818 200C980 184 1080 264 1240 246C1355 232 1440 192 1520 172" stroke="var(--contour)" stroke-width="1.2"/>
+          <path d="M120 204C230 148 335 154 450 132C570 110 620 42 755 38C890 34 975 106 1110 92C1215 80 1325 32 1480 12" stroke="var(--contour)" stroke-width="1"/>
+          <path d="M220 132C325 84 425 90 540 66C650 42 705 -12 835 -10C965 -8 1055 58 1190 42" stroke="var(--contour)" stroke-width="1"/>
+        </svg>
+      </div>
+
+      <div class="wrap hero-grid">
+        <div>
+          <div class="status-line">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span>Release v1.3.0 · Offline-first · RO / EN / DE</span>
+          </div>
+
+          <h1>Public transit in Brașov, fast and offline-first.</h1>
+          <p class="hero-lead">
+            Browse all 89 RATBV routes, plan direct and 1-transfer trips, follow your bus live with GPS and Now Bar updates, and walk to the nearest stop — in one native Kotlin &amp; Jetpack Compose app with no ads or accounts.
+          </p>
+
+          <div class="cta-row">
+            <a class="btn-primary" href="https://github.com/caniculabv/brasovgo-app/releases/latest/download/brasovgo.apk">
+              Download APK (54.9 MB)
+            </a>
+            <a class="btn-secondary" href="https://github.com/caniculabv/brasovgo-app/releases">
+              View releases
+            </a>
+          </div>
+
+          <div class="spec-strip">
+            <div class="spec-item">
+              <strong>89</strong>
+              <span>RATBV routes</span>
+            </div>
+            <div class="spec-item">
+              <strong>847</strong>
+              <span>Mapped stops</span>
+            </div>
+            <div class="spec-item">
+              <strong>1,235</strong>
+              <span>Offline POIs</span>
+            </div>
+            <div class="spec-item">
+              <strong>API 26–36</strong>
+              <span>Android 8.0–16+</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="device-stage">
+          <div class="phone-frame">
+            <div class="phone-screen" id="heroScreenTrigger" role="button" tabindex="0" aria-label="Zoom screenshot">
+              <img id="heroScreenImg" src="screenshots/home-dark.png" alt="BrașovGo Home Dashboard with Mount Tâmpa topographic header, nearby departures, and 2x2 bento grid" />
+            </div>
+          </div>
+
+          <div class="switcher" role="tablist" aria-label="App screen preview">
+            <button type="button" role="tab" aria-selected="true" data-screen="home" data-caption="Mount Tâmpa DEM contour header, nearest stop departures, 2×2 bento shortcuts, and Favorites.">Home</button>
+            <button type="button" role="tab" aria-selected="false" data-screen="map" data-caption="MapLibre vector tiles, compass heading cone, nearby POIs, and floating arrival sheet.">Map</button>
+            <button type="button" role="tab" aria-selected="false" data-screen="routes" data-caption="All 89 bus, trolleybus, and TE student lines with WCAG-checked badges and frosted tab bar.">Routes</button>
+            <button type="button" role="tab" aria-selected="false" data-screen="contrast" id="contrastTabBtn" data-caption="Matching Daylight Light and AMOLED Dark themes across UI, vector maps, and launcher icons.">Light</button>
+          </div>
+
+          <p id="heroCaption" class="stage-caption">Mount Tâmpa DEM contour header, nearest stop departures, 2×2 bento shortcuts, and Favorites.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="screens">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Inside BrașovGo</h2>
+          <p>Captured directly on Samsung Galaxy hardware (AMOLED Dark &amp; Daylight Light). Toggle the page theme to switch screenshots live, or click any phone to zoom.</p>
+        </div>
+
+        <div class="gallery-grid">
+          <figure class="shot-card">
+            <button type="button" class="shot-frame" data-lightbox-key="home" aria-label="Zoom Home Dashboard screenshot">
+              <img data-themed-img="home" src="screenshots/home-dark.png" alt="BrașovGo Home Dashboard screen" loading="lazy" />
+            </button>
+            <figcaption>
+              <strong>Home Dashboard</strong>
+              <span>Baked Mount Tâmpa elevation contours, nearest stop departures, quick search, 2×2 bento shortcuts, and Favorites.</span>
+            </figcaption>
+          </figure>
+
+          <figure class="shot-card">
+            <button type="button" class="shot-frame" data-lightbox-key="map" aria-label="Zoom Interactive Vector Map screenshot">
+              <img data-themed-img="map" src="screenshots/map-dark.png" alt="BrașovGo Vector Map screen" loading="lazy" />
+            </button>
+            <figcaption>
+              <strong>Interactive Vector Map</strong>
+              <span>MapLibre Native vector tiles with live heading cone, POIs, multi-platform hub picker, and walk-to-stop sheet.</span>
+            </figcaption>
+          </figure>
+
+          <figure class="shot-card">
+            <button type="button" class="shot-frame" data-lightbox-key="routes" aria-label="Zoom Routes Catalog screenshot">
+              <img data-themed-img="routes" src="screenshots/routes-dark.png" alt="BrașovGo Routes Catalog screen" loading="lazy" />
+            </button>
+            <figcaption>
+              <strong>All 89 Routes</strong>
+              <span>Instant Bus (80), Trolleybus (9), Student TE* (19), and Favorites filters with accessible color badges and liquid-glass bar.</span>
+            </figcaption>
+          </figure>
+
+          <figure class="shot-card">
+            <button type="button" class="shot-frame" data-lightbox-key="contrast" aria-label="Zoom opposite theme Home screenshot">
+              <img data-themed-img="contrast" src="screenshots/home-light.png" alt="BrașovGo opposite theme Home screen" loading="lazy" />
+            </button>
+            <figcaption>
+              <strong id="contrastCardTitle">Daylight Light Mode</strong>
+              <span>Full Light &amp; true AMOLED Dark parity with dedicated map styles, bordered white badges, and zero dark-mode splash flash.</span>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section id="features">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Built for daily commuting</h2>
+          <p>Schedules, stops, route shapes, and Brașov landmarks live right inside the app — fast even underground or with mobile data turned off.</p>
+        </div>
+
+        <div class="ledger">
+          <div class="ledger-group">
+            <h3><span class="group-dot" style="background:var(--accent);"></span>Timetables &amp; trip planning</h3>
+            <ul class="ledger-list">
+              <li><strong>Offline GTFS engine:</strong> Bundled SQLite catalog with <code>8,349</code> trips, <code>122,723</code> stop times, <code>Europe/Bucharest</code> DST noon-minus-12h math, calendar exceptions, and post-midnight departures.</li>
+              <li><strong>Direct &amp; 1-transfer planner:</strong> Searches 6-hour windows with <code>Now</code>, <code>Tomorrow 07:30</code>, or custom date &amp; time presets, plus map-pin origin and destination picking.</li>
+              <li><strong>1,235 offline POIs + addresses:</strong> Instant local search across Brașov landmarks, malls, health, parks, and ticket booths, augmented online by Photon bounded strictly to the Brașov area.</li>
+              <li><strong>Home-screen Glance widget:</strong> Pin your favorite stop to the launcher with one-tap direction swap and instant schedule refresh.</li>
+            </ul>
+          </div>
+
+          <div class="ledger-group">
+            <h3><span class="group-dot" style="background:var(--emerald);"></span>Live GPS &amp; Now Bar</h3>
+            <ul class="ledger-list">
+              <li><strong>On-Board ride tracking:</strong> Real-time GPS projection along <code>170</code> route shapes with drop-off alarms, auto-boarding detection, and forward-biased tracking for circular lines like Line 99.</li>
+              <li><strong>5-second Exit Undo:</strong> Accidentally closed your active trip? Restore the tracked route, direction, and drop-off alert immediately from the snackbar.</li>
+              <li><strong>Android 16/17 Live Updates:</strong> Displays active rides and walking legs via <code>ProgressStyle</code> notifications — compatible with Samsung One UI 8/9 Now Bar.</li>
+              <li><strong>Turn-by-turn walking navigation:</strong> Guides you from your location to any stop using Valhalla with automatic OSRM Foot fallback and live notification progress.</li>
+            </ul>
+          </div>
+
+          <div class="ledger-group">
+            <h3><span class="group-dot" style="background:var(--amber);"></span>Vector map &amp; design system</h3>
+            <ul class="ledger-list">
+              <li><strong>MapLibre Native 13.6.1:</strong> Smooth vector tiles in custom AMOLED Dark (<code>#000000</code>) and Daylight Light styles with <code>72,990</code> polyline points and compass cone smoothing.</li>
+              <li><strong>Multi-platform hub disambiguation:</strong> Nearby stops sharing a name cleanly present a platform picker showing each direction's destination before routing.</li>
+              <li><strong>Liquid-glass tab bar &amp; Tâmpa contours:</strong> Frosted Haze bottom bar with haptic drag-scrubbing and a header drawn from a real <code>72×34</code> Mount Tâmpa DEM grid (<code>593–918 m</code> ASL).</li>
+              <li><strong>Coarse-location guidance:</strong> Gently prompts to enable precise GPS only when approximate location is granted, with one-tap permission or app-settings recovery.</li>
+            </ul>
+          </div>
+
+          <div class="ledger-group">
+            <h3><span class="group-dot" style="background:var(--crimson);"></span>Reliability, sync &amp; privacy</h3>
+            <ul class="ledger-list">
+              <li><strong>Safe OTA GTFS sync:</strong> Pulls updated timetables from GitHub with atomic temp-file replacement, <code>PRAGMA quick_check</code> validation, local <code>.sqlite3</code> import, and 21-day freshness checks.</li>
+              <li><strong>Full RO / EN / DE localization:</strong> Instant in-app switching synced with Android 13+ per-app locales across <code>462</code> unique string keys at 100% parity.</li>
+              <li><strong>WCAG 2.1 contrast &amp; AMOLED craft:</strong> Automated luminance checks (black text on cyan <code>TE*</code> lines, bordered white <code>A1</code> badges) and accessible semantic text tokens in both themes.</li>
+              <li><strong>Zero tracking, verified build:</strong> No ads, accounts, or analytics SDKs. Hardened with <code>ReentrantReadWriteLock</code> concurrency and <code>154</code> JVM unit tests across <code>31</code> suites.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="whats-new">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>What's new in v1.3.0</h2>
+          <p>Production hardening, richer trip planning, safer On-Board tracking, and full WCAG contrast parity.</p>
+        </div>
+
+        <div class="release-grid">
+          <div class="release-lead">
+            <div class="release-lead-top">
+              <h3>BrașovGo v1.3.0</h3>
+              <span class="release-meta">54.9 MB · versionCode 7 · latest</span>
+            </div>
+            <ul class="ledger-list">
+              <li><strong>Offline POIs &amp; Trip Planner overhaul:</strong> Added <code>1,235</code> bundled Brașov POIs with Photon address search, compact <code>Now</code> / <code>Tomorrow 07:30</code> / custom time picker sheet, and fixed evening SQL filtering so late departures always appear.</li>
+              <li><strong>On-Board Exit Undo &amp; Circular Route Guardrails:</strong> Added a 5-second undo snapshot restoring ride tracking and drop-off alerts, plus forward-biased polyline matching so loop routes like Line 99 cannot falsely mark arrival at start.</li>
+              <li><strong>Hub Stop Disambiguation &amp; Seasonal Cutoffs:</strong> Added multi-platform stop selection on Map, coarse-location banner recovery, featured Poiana Brașov / Special Routes card, and centralized Line 99 visibility cutoff (<code>2027-01-02</code>) across all screens and widget.</li>
+              <li><strong>GTFS Freshness &amp; Samsung Now Bar Helper:</strong> Evaluates feed validity window and 21-day check age in Settings, and adds quick links to App notifications and Developer options on Samsung Android 16+ devices.</li>
+              <li><strong>Full Audit Hardening &amp; WCAG Contrast:</strong> Atomic DB swaps, <code>ReentrantReadWriteLock</code>, API 26–28 <code>LocationListener</code> fix, dark splash-flash fix, R8-safe ProGuard rules, liquid-glass bar polish, and <code>154 / 154</code> unit tests passing across <code>31</code> suites.</li>
+            </ul>
+            <div class="release-hash">
+              <strong>SHA-256:</strong> <code>8933d93ba2928dedb4fb7df2d96fdb5ad203afb1d651e365054a4883e1b39d3e</code>
+            </div>
+          </div>
+
+          <div class="release-history">
+            <div class="hist-item">
+              <strong>v1.2.0 — Signed release pipeline</strong>
+              <p>Added release signing configuration via <code>keystore.properties</code> / env vars, Android 16/17 Now Bar setup notes, and tag baseline.</p>
+            </div>
+            <div class="hist-item">
+              <strong>v1.2 — Navigation, blur &amp; i18n</strong>
+              <p>One UI 9-style frosted blur, full RO / EN / DE localization, Valhalla/OSRM walking navigation, and GPS auto-boarding detection.</p>
+            </div>
+            <div class="hist-item">
+              <strong>v1.1 — Home v2, On-Board 2.0 &amp; Widget</strong>
+              <p>Redesigned Home Dashboard with bento grid, live On-Board ride card, smart Trip Planner, adaptive Day/Night icon, and Jetpack Glance departures widget.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="setup">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Setup &amp; install</h2>
+          <p>Download the signed release APK directly on your Android phone, or verify and install it via ADB.</p>
+        </div>
+
+        <div class="setup-grid">
+          <ol class="steps">
+            <li>
+              <div>
+                <strong>Install the APK</strong>
+                Download <code>brasovgo.apk</code> on Android 8.0–16+ (tested on Android 17). Bundled GTFS data works offline immediately (valid <code>2026-11-05</code> – <code>2028-03-05</code>).
+              </div>
+            </li>
+            <li>
+              <div>
+                <strong>Allow Precise Location (optional)</strong>
+                Grants nearest-stop distances, walking directions, and live On-Board stop alerts. Schedules and route planning still work without location access.
+              </div>
+            </li>
+            <li>
+              <div>
+                <strong>Enable Samsung Now Bar (One UI 8/9)</strong>
+                For sideloaded installs, open <em>Settings → Developer options → Live notifications for all apps</em>, then enable <em>Now bar → Live notifications</em>. Shortcuts appear in BrașovGo Settings.
+              </div>
+            </li>
+          </ol>
+
+          <div class="code-stack">
+            <div class="code-box">
+              <div class="code-box-head">
+                <span>Verify SHA-256 &amp; install via ADB</span>
+                <button id="copyBuildBtn" class="copy-btn" type="button">Copy</button>
+              </div>
+              <pre id="buildSnippet">curl -LO https://github.com/caniculabv/brasovgo-app/releases/latest/download/brasovgo.apk
+shasum -a 256 brasovgo.apk
+adb install -r brasovgo.apk</pre>
+            </div>
+
+            <p class="setup-note">
+              <strong>Disclaimer:</strong> BrașovGo is an independent, unofficial app built from open OSM/GTFS transit data and is not affiliated with RATBV S.A. Release builds are universal APKs including native MapLibre libraries for every ABI. Review the <a href="https://caniculabv.github.io/brasovgo-legal/privacy.html">Privacy Policy</a> for details on optional online requests (Photon search, Valhalla/OSRM walking, GitHub GTFS updates).
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-inner">
+      <span>BrașovGo v1.3.0 · Kotlin, Jetpack Compose &amp; MapLibre</span>
+      <div class="footer-links">
+        <a href="https://github.com/caniculabv/brasovgo-app">Repository</a>
+        <a href="https://github.com/caniculabv/brasovgo-app/releases/tag/v1.3.0">Release v1.3.0</a>
+        <a href="https://caniculabv.github.io/brasovgo-legal/privacy.html">Privacy Policy</a>
+        <a href="https://github.com/caniculabv/brasovgo-app/issues">Issues</a>
+        <a href="mailto:brasovgo.app@gmail.com">Support</a>
+      </div>
+    </div>
+  </footer>
+
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Full-size screenshot preview">
+    <button id="lightboxClose" class="lightbox-close" type="button" aria-label="Close preview">×</button>
+    <img id="lightboxImg" src="" alt="" />
+  </div>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const themeToggle = document.getElementById('themeToggle');
+      const themeIcon = document.getElementById('themeIcon');
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      const heroImg = document.getElementById('heroScreenImg');
+      const heroCaption = document.getElementById('heroCaption');
+      const contrastTabBtn = document.getElementById('contrastTabBtn');
+      const contrastCardTitle = document.getElementById('contrastCardTitle');
+      const tabs = document.querySelectorAll('.switcher button');
+
+      const screenMeta = {
+        home: {
+          dark: 'screenshots/home-dark.png',
+          light: 'screenshots/home-light.png',
+          alt: 'BrașovGo Home Dashboard with Mount Tâmpa topographic header, nearby departures, and 2x2 bento grid'
+        },
+        map: {
+          dark: 'screenshots/map-dark.png',
+          light: 'screenshots/map-light.png',
+          alt: 'BrașovGo Vector Map showing MapLibre tiles, compass heading cone, POIs, and floating arrival sheet'
+        },
+        routes: {
+          dark: 'screenshots/routes-dark.png',
+          light: 'screenshots/routes-light.png',
+          alt: 'BrașovGo Routes Catalog listing 89 bus, trolleybus, and TE student lines with filter pills'
+        }
+      };
+
+      let activeScreen = 'home';
+
+      function resolveScreenSrc(key, theme) {
+        if (key === 'contrast') {
+          return theme === 'light' ? screenMeta.home.dark : screenMeta.home.light;
+        }
+        const entry = screenMeta[key] || screenMeta.home;
+        return entry[theme] || entry.dark;
+      }
+
+      function updateMediaForTheme(theme) {
+        const oppositeLabel = theme === 'light' ? 'Dark' : 'Light';
+        contrastTabBtn.textContent = oppositeLabel;
+        contrastCardTitle.textContent = theme === 'light' ? 'AMOLED Dark Mode' : 'Daylight Light Mode';
+
+        document.querySelectorAll('[data-themed-img]').forEach((img) => {
+          img.src = resolveScreenSrc(img.dataset.themedImg, theme);
+        });
+
+        heroImg.src = resolveScreenSrc(activeScreen, theme);
+      }
+
+      function applyTheme(mode) {
+        root.setAttribute('data-theme', mode);
+        try { localStorage.setItem('brasovgo-theme', mode); } catch (_) {}
+        const isLight = mode === 'light';
+        themeToggle.setAttribute('aria-label', isLight ? 'Switch to dark theme' : 'Switch to light theme');
+        metaTheme.setAttribute('content', isLight ? '#F4F7FC' : '#07090D');
+        themeIcon.innerHTML = isLight
+          ? '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>'
+          : '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>';
+        updateMediaForTheme(mode);
+      }
+
+      try {
+        const saved = localStorage.getItem('brasovgo-theme');
+        if (saved === 'light' || saved === 'dark') {
+          applyTheme(saved);
+        } else {
+          updateMediaForTheme('dark');
+        }
+      } catch (_) {
+        updateMediaForTheme('dark');
+      }
+
+      themeToggle.addEventListener('click', () => {
+        applyTheme(root.getAttribute('data-theme') === 'light' ? 'dark' : 'light');
+      });
+
+      tabs.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          tabs.forEach((b) => b.setAttribute('aria-selected', 'false'));
+          btn.setAttribute('aria-selected', 'true');
+          activeScreen = btn.dataset.screen;
+          const theme = root.getAttribute('data-theme') || 'dark';
+          heroImg.src = resolveScreenSrc(activeScreen, theme);
+          heroImg.alt = (screenMeta[activeScreen] && screenMeta[activeScreen].alt) || 'BrașovGo opposite theme Home Dashboard screen';
+          heroCaption.textContent = btn.dataset.caption;
+        });
+      });
+
+      const lightbox = document.getElementById('lightbox');
+      const lightboxImg = document.getElementById('lightboxImg');
+      const lightboxClose = document.getElementById('lightboxClose');
+
+      function openLightbox(src, alt) {
+        lightboxImg.src = src;
+        lightboxImg.alt = alt || 'BrașovGo screenshot';
+        lightbox.classList.add('open');
+      }
+
+      function closeLightbox() {
+        lightbox.classList.remove('open');
+        lightboxImg.src = '';
+      }
+
+      document.getElementById('heroScreenTrigger').addEventListener('click', () => {
+        openLightbox(heroImg.src, heroImg.alt);
+      });
+      document.getElementById('heroScreenTrigger').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openLightbox(heroImg.src, heroImg.alt);
+        }
+      });
+
+      document.querySelectorAll('[data-lightbox-key]').forEach((el) => {
+        el.addEventListener('click', () => {
+          const img = el.querySelector('img');
+          const theme = root.getAttribute('data-theme') || 'dark';
+          openLightbox(resolveScreenSrc(el.dataset.lightboxKey, theme), img ? img.alt : 'BrașovGo screenshot');
+        });
+      });
+
+      lightbox.addEventListener('click', (e) => {
+        if (e.target === lightbox || e.target === lightboxClose) closeLightbox();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && lightbox.classList.contains('open')) closeLightbox();
+      });
+
+      const copyBtn = document.getElementById('copyBuildBtn');
+      const snippet = document.getElementById('buildSnippet');
+      copyBtn.addEventListener('click', () => {
+        if (!navigator.clipboard) return;
+        navigator.clipboard.writeText(snippet.textContent).then(() => {
+          copyBtn.textContent = 'Copied';
+          setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1600);
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
